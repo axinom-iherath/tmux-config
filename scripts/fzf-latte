@@ -1,0 +1,5 @@
+#!/bin/sh
+# fzf with Catppuccin Latte colours (https://github.com/catppuccin/fzf), so every
+# picker in this config matches the status bar. Used by sesh-picker.sh,
+# window-picker.sh and extrakto (@extrakto_fzf_tool).
+exec fzf --color 'bg+:#ccd0da,bg:#eff1f5,spinner:#dc8a78,hl:#d20f39,fg:#4c4f69,header:#8c8fa1,info:#8839ef,pointer:#dc8a78,marker:#7287fd,fg+:#4c4f69,prompt:#8839ef,hl+:#d20f39,selected-bg:#bcc0cc,border:#9ca0b0,label:#1e66f5,preview-bg:#eff1f5,query:#4c4f69' "$@"

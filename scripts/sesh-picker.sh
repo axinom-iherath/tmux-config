@@ -6,12 +6,13 @@
 #   ^d  kill the highlighted session or window
 #
 # fzf calls back into this script with: list <mode>, relist, preview <line>,
-# kill <line>. SESH_PICKER_FZF overrides the fzf command (handy for testing
-# outside a tmux popup).
+# kill <line>. PICKER_POPUP overrides how fzf opens (default: a tmux popup);
+# handy for testing outside a popup.
 
 set -u
 
-self=$(cd "$(dirname "$0")" && pwd)/$(basename "$0")
+dir=$(cd "$(dirname "$0")" && pwd)
+self=$dir/$(basename "$0")
 win_icon=$(printf '\356\255\277') # nf-cod-window (U+EB7F)
 
 # one prompt per mode; relist maps fzf's current prompt back to its mode
@@ -19,9 +20,6 @@ p_all='⚡  '
 p_tmux='🪟  '
 p_zoxide='📁  '
 p_windows='🗔  '
-
-# Catppuccin Latte (https://github.com/catppuccin/fzf), matching the status bar
-colors='bg+:#ccd0da,bg:#eff1f5,spinner:#dc8a78,hl:#d20f39,fg:#4c4f69,header:#8c8fa1,info:#8839ef,pointer:#dc8a78,marker:#7287fd,fg+:#4c4f69,prompt:#8839ef,hl+:#d20f39,selected-bg:#bcc0cc,border:#9ca0b0,label:#1e66f5,preview-bg:#eff1f5,query:#4c4f69'
 
 # "<icon> session:index  window name  dir" for every window
 list_windows() {
@@ -34,7 +32,7 @@ list_windows() {
 
 list() {
 	case $1 in
-	all) sesh list --icons ;;
+	all) sesh list --icons -d ;; # -d: a running session also listed via zoxide/config shows once
 	zoxide) sesh list -z --icons ;;
 	windows) list_windows ;;
 	*) sesh list -t --icons ;;
@@ -80,8 +78,8 @@ kill_entry() {
 }
 
 pick() {
-	sel=$(list tmux | ${SESH_PICKER_FZF:-fzf-tmux -p 80%,70%} \
-		--no-sort --ansi --color "$colors" \
+	sel=$(list tmux | "$dir/fzf-latte" ${PICKER_POPUP:---tmux center,80%,70%} \
+		--no-sort --ansi \
 		--border-label ' sesh ' --prompt "$p_tmux" \
 		--header '  ^a all  ^t tmux  ^x zoxide  ^w windows  ^d kill' \
 		--bind 'tab:down,btab:up' \
