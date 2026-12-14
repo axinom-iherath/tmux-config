@@ -251,7 +251,7 @@ tmux_conf_theme_right_separator_sub='\uE0B3'  #   PowerlineSymbols.otf font, see
 #     - #{uptime_s}
 #     - #{username}
 #     - #{username_ssh}
-tmux_conf_theme_status_left=" ❐ #S | ↑#{?uptime_y, #{uptime_y}y,}#{?uptime_d, #{uptime_d}d,}#{?uptime_h, #{uptime_h}h,}#{?uptime_m, #{uptime_m}m,} "
+tmux_conf_theme_status_left="#[range=user|sesh] ❐ #S #[norange]| ↑#{?uptime_y, #{uptime_y}y,}#{?uptime_d, #{uptime_d}d,}#{?uptime_h, #{uptime_h}h,}#{?uptime_m, #{uptime_m}m,} "
 tmux_conf_theme_status_right=" #{prefix}#{mouse}#{pairing}#{synchronized}#{?battery_status,#{battery_status},}#{?battery_bar, #{battery_bar},}#{?battery_percentage, #{battery_percentage},} , %R , %d %b | #{username}#{root} | #{hostname} "
 
 # status left style
@@ -425,8 +425,27 @@ set -g @resurrect-processes 'false'
 #set -g @plugin 'tmux-plugins/tmux-continuum'
 #set -g @continuum-restore 'on'
 
-set -g @plugin 'sainnhe/tmux-fzf'
-bind-key "f" run-shell -b "$HOME/.tmux/plugins/tmux-fzf/scripts/window.sh switch"
+# sesh session picker (brew install joshmedeski/sesh/sesh)
+# opens on tmux sessions; ^w inside the picker lists windows of every session
+bind-key "f" run-shell "$HOME/tmux-config/scripts/sesh-picker.sh"
+
+# clicking the session name in status-left (marked with range=user|sesh in
+# tmux_conf_theme_status_left) opens the same picker; other status-line clicks
+# keep tmux's default of selecting the clicked window
+bind-key -n MouseDown1Status if-shell -F '#{==:#{mouse_status_range},sesh}' {
+  run-shell "$HOME/tmux-config/scripts/sesh-picker.sh"
+} {
+  switch-client -t =
+}
+
+# window picker for the current session (by index, since window names repeat)
+bind-key "w" run-shell "w=\"$(
+  tmux list-windows -t '#{session_name}' -F '##{window_index} ##{window_name}  ##{b:pane_current_path}' \
+    | fzf-tmux -p 60%,50% --no-sort --ansi --reverse \
+      --border-label ' windows ' --prompt '🗔  ' \
+      --preview \"tmux capture-pane -ep -t '#{session_name}:{1}'\" --preview-window 'right:55%' \
+    | cut -d' ' -f1
+)\"; [ -n \"\$w\" ] && tmux select-window -t '#{session_name}:'\"\$w\" || true"
 
 set -g @plugin 'MunifTanjim/tmux-mode-indicator'
 
