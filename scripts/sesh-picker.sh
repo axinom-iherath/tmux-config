@@ -20,6 +20,9 @@ p_tmux='🪟  '
 p_zoxide='📁  '
 p_windows='🗔  '
 
+# Catppuccin Latte (https://github.com/catppuccin/fzf), matching the status bar
+colors='bg+:#ccd0da,bg:#eff1f5,spinner:#dc8a78,hl:#d20f39,fg:#4c4f69,header:#8c8fa1,info:#8839ef,pointer:#dc8a78,marker:#7287fd,fg+:#4c4f69,prompt:#8839ef,hl+:#d20f39,selected-bg:#bcc0cc,border:#9ca0b0,label:#1e66f5,preview-bg:#eff1f5,query:#4c4f69'
+
 # "<icon> session:index  window name  dir" for every window
 list_windows() {
 	tmux list-windows -a \
@@ -78,7 +81,7 @@ kill_entry() {
 
 pick() {
 	sel=$(list tmux | ${SESH_PICKER_FZF:-fzf-tmux -p 80%,70%} \
-		--no-sort --ansi \
+		--no-sort --ansi --color "$colors" \
 		--border-label ' sesh ' --prompt "$p_tmux" \
 		--header '  ^a all  ^t tmux  ^x zoxide  ^w windows  ^d kill' \
 		--bind 'tab:down,btab:up' \

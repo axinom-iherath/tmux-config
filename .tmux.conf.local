@@ -67,24 +67,27 @@ tmux_conf_24b_colour=auto
 #   - tmux_conf_theme_synchronized
 tmux_conf_theme=enabled
 
-# default theme
-tmux_conf_theme_colour_1="#080808"    # dark gray
-tmux_conf_theme_colour_2="#303030"    # gray
-tmux_conf_theme_colour_3="#8a8a8a"    # light gray
-tmux_conf_theme_colour_4="#00afff"    # light blue
-tmux_conf_theme_colour_5="#ffff00"    # yellow
-tmux_conf_theme_colour_6="#080808"    # dark gray
-tmux_conf_theme_colour_7="#e4e4e4"    # white
-tmux_conf_theme_colour_8="#080808"    # dark gray
-tmux_conf_theme_colour_9="#ffff00"    # yellow
-tmux_conf_theme_colour_10="#ff00af"   # pink
-tmux_conf_theme_colour_11="#5fff00"   # green
-tmux_conf_theme_colour_12="#8a8a8a"   # light gray
-tmux_conf_theme_colour_13="#e4e4e4"   # white
-tmux_conf_theme_colour_14="#080808"   # dark gray
-tmux_conf_theme_colour_15="#080808"   # dark gray
-tmux_conf_theme_colour_16="#d70000"   # red
-tmux_conf_theme_colour_17="#e4e4e4"   # white
+# Catppuccin Latte (https://catppuccin.com/palette), mapped onto the default
+# theme's slots: same layout, each colour swapped for its Latte counterpart.
+# The status bar is light (mantle), so the default theme's "white" highlight
+# segment becomes dark (text) to keep standing out.
+tmux_conf_theme_colour_1="#e6e9ef"    # mantle   - status bar bg, text on accents
+tmux_conf_theme_colour_2="#ccd0da"    # surface0 - pane border, last window bg
+tmux_conf_theme_colour_3="#6c6f85"    # subtext0 - status bar text
+tmux_conf_theme_colour_4="#1e66f5"    # blue     - current window, active border
+tmux_conf_theme_colour_5="#df8e1d"    # yellow   - messages, copy mode
+tmux_conf_theme_colour_6="#eff1f5"    # base     - session name text
+tmux_conf_theme_colour_7="#eff1f5"    # base     - uptime text
+tmux_conf_theme_colour_8="#eff1f5"    # base
+tmux_conf_theme_colour_9="#df8e1d"    # yellow   - session name bg, copy-mode border
+tmux_conf_theme_colour_10="#ea76cb"   # pink     - uptime bg
+tmux_conf_theme_colour_11="#40a02b"   # green
+tmux_conf_theme_colour_12="#6c6f85"   # subtext0 - status right text
+tmux_conf_theme_colour_13="#eff1f5"   # base     - username text
+tmux_conf_theme_colour_14="#eff1f5"   # base     - hostname text
+tmux_conf_theme_colour_15="#e6e9ef"   # mantle   - status right bg
+tmux_conf_theme_colour_16="#d20f39"   # red      - username bg, sync border
+tmux_conf_theme_colour_17="#4c4f69"   # text     - hostname bg
 
 # default theme (ansi)
 #tmux_conf_theme_colour_1="colour0"
@@ -309,22 +312,26 @@ tmux_conf_battery_bar_length="auto"
 #   - gradient (default)
 #   - heat
 #   - "colour_full_fg,colour_empty_fg,colour_bg"
-tmux_conf_battery_bar_palette="gradient"
+#tmux_conf_battery_bar_palette="gradient"
 #tmux_conf_battery_bar_palette="#d70000,#e4e4e4,#000000"   # red, white, black
+# Catppuccin Latte: red, maroon, peach, yellow, green (empty -> full)
+tmux_conf_battery_bar_palette="gradient(#d20f39,#e64553,#fe640b,#df8e1d,#40a02b)"
 
 # battery hbar palette, possible values are:
 #   - gradient (default)
 #   - heat
 #   - "colour_low,colour_half,colour_full"
-tmux_conf_battery_hbar_palette="gradient"
+#tmux_conf_battery_hbar_palette="gradient"
 #tmux_conf_battery_hbar_palette="#d70000,#ff5f00,#5fff00"  # red, orange, green
+tmux_conf_battery_hbar_palette="#d20f39,#fe640b,#40a02b"  # Latte red, peach, green
 
 # battery vbar palette, possible values are:
 #   - gradient (default)
 #   - heat
 #   - "colour_low,colour_half,colour_full"
-tmux_conf_battery_vbar_palette="gradient"
+#tmux_conf_battery_vbar_palette="gradient"
 #tmux_conf_battery_vbar_palette="#d70000,#ff5f00,#5fff00"  # red, orange, green
+tmux_conf_battery_vbar_palette="#d20f39,#fe640b,#40a02b"  # Latte red, peach, green
 
 # symbols used to indicate whether battery is charging or discharging
 tmux_conf_battery_status_charging="↑"       # U+2191
@@ -442,12 +449,21 @@ bind-key -n MouseDown1Status if-shell -F '#{==:#{mouse_status_range},sesh}' {
 bind-key "w" run-shell "w=\"$(
   tmux list-windows -t '#{session_name}' -F '##{window_index} ##{window_name}  ##{b:pane_current_path}' \
     | fzf-tmux -p 60%,50% --no-sort --ansi --reverse \
+      --color 'bg+:##ccd0da,bg:##eff1f5,spinner:##dc8a78,hl:##d20f39,fg:##4c4f69,header:##8c8fa1,info:##8839ef,pointer:##dc8a78,marker:##7287fd,fg+:##4c4f69,prompt:##8839ef,hl+:##d20f39,selected-bg:##bcc0cc,border:##9ca0b0,label:##1e66f5,preview-bg:##eff1f5,query:##4c4f69' \
       --border-label ' windows ' --prompt '🗔  ' \
       --preview \"tmux capture-pane -ep -t '#{session_name}:{1}'\" --preview-window 'right:55%' \
     | cut -d' ' -f1
 )\"; [ -n \"\$w\" ] && tmux select-window -t '#{session_name}:'\"\$w\" || true"
 
 set -g @plugin 'MunifTanjim/tmux-mode-indicator'
+
+# Catppuccin Latte for right-click menus and popups (oh-my-tmux's theme
+# doesn't cover these)
+set -g menu-style "fg=#4c4f69,bg=#eff1f5"
+set -g menu-selected-style "fg=#eff1f5,bg=#1e66f5,bold"
+set -g menu-border-style "fg=#9ca0b0,bg=#eff1f5"
+set -g popup-style "fg=#4c4f69,bg=#eff1f5"
+set -g popup-border-style "fg=#9ca0b0,bg=#eff1f5"
 
 
 # -- custom variables ----------------------------------------------------------
