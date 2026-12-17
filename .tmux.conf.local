@@ -20,7 +20,7 @@ tmux_conf_new_session_prompt=false
 #   - true
 #   - false (default)
 #   - disabled (do not modify new-window bindings)
-tmux_conf_new_window_retain_current_path=false
+tmux_conf_new_window_retain_current_path=true
 
 # new window tries to reconnect ssh sessions, possible values are:
 #   - true
@@ -463,6 +463,13 @@ bind-key -n MouseDown1Status if-shell -F '#{==:#{mouse_status_range},sesh}' {
 } {
   switch-client -t =
 }
+
+# <prefix> R: make the current pane's directory this session's root, the
+# directory new windows (<prefix> c) open in. tmux fixes a session's root when
+# the session is created (<prefix> C-c copies the current session's), so a
+# session started in one repo and then cd'd into a worktree keeps opening
+# windows in the first repo until it is re-rooted here.
+bind-key R attach-session -c "#{pane_current_path}" \; display-message "session root: #{pane_current_path}"
 
 # window picker for the current session (by index, since window names repeat)
 bind-key "w" run-shell '"$TMUX_CONFIG_SCRIPTS/window-picker.sh" "#{session_name}"'
